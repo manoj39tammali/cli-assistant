@@ -1,49 +1,58 @@
-# CLI Personal Assistant
+# Autonomous Research Agent
 
-A command-line AI assistant that uses Claude's native tool use API to decide — on its own — whether to search the web, read a local file, or run Python code to answer your question.
+An AI research agent that plans its approach, uses tools to gather information, produces structured answers with confidence scores, and reflects on its own output — all powered by Claude's native tool use API.
 
 ## How it works
 
-1. You type a question in natural language
-2. Claude decides which tool(s) to use
-3. The app executes the tool and sends the result back to Claude
-4. Claude gives you a final answer
+1. You ask a research question
+2. Claude writes a step-by-step research plan before acting
+3. Claude executes the plan using tools (web search, file reading, code execution)
+4. The answer is structured into key points with a confidence score
+5. Claude reflects on its own answer and flags gaps
 
-Unlike hardcoded pipelines, Claude reasons about *what action to take* before acting — chaining multiple tools when needed.
-
-## Tools available
+## Tools
 
 | Tool | When Claude uses it |
 |---|---|
 | `search_web` | Current events, facts, prices, people |
-| `read_file` | Questions about files on your computer |
+| `read_file` | Questions about files (including PDFs) |
 | `run_code` | Math, calculations, data processing |
 
-## Example questions
+## Example
 
 ```
-You: What's the latest news about Anthropic?
-  [tool] search_web(query='Anthropic latest news 2025')
-Assistant: Anthropic recently...
+You: Who founded Anthropic and what's their background?
 
-You: What's 23% of 4,750?
-  [tool] run_code(code='print(4750 * 0.23)')
-Assistant: 23% of 4,750 is 1,092.5
+📋 Research Plan:
+  1. search_web — "Anthropic founders" (get founding team)
+  2. search_web — "Dario Amodei Daniela Amodei background" (get background)
+  3. synthesize — combine findings
 
-You: Summarize my notes.txt file
-  [tool] read_file(path='notes.txt')
-Assistant: Your notes cover...
+🔍 search_web("Anthropic founders")
+🔍 search_web("Dario Amodei background OpenAI")
 
-You: Who founded the top AI startup you find, and what year was it?
-  [tool] search_web(query='top AI startup 2025 founder')
-  [tool] run_code(code='...')   # if it needs to compute something
-Assistant: ...
+● High confidence
+Anthropic was founded in 2021 by Dario Amodei (CEO) and Daniela Amodei (President)...
+
+Key Points:
+• Previously led AI safety at OpenAI
+• Raised over $7B in funding
+• Focus on safe, interpretable AI systems
 ```
+
+## Concepts covered
+
+- Multi-step planning (Claude plans before acting)
+- Native tool use (Anthropic tool use API)
+- Web search (DuckDuckGo)
+- Structured JSON outputs (confidence, key points, gaps)
+- Reflection (Claude scores its own answer)
+- Evaluation suite (`eval.py`)
 
 ## Setup
 
 ```bash
-cd cli-assistant
+cd autonomous-research-agent
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
@@ -61,17 +70,24 @@ ANTHROPIC_API_KEY=your_api_key_here
 python3 app.py
 ```
 
-## What makes this different
+Open [http://localhost:8084](http://localhost:8084)
 
-Every other project in this repo hardcodes the pipeline — always chunk, always retrieve. This project lets Claude decide the action. That's the core pattern behind production AI agents: define tools, let the model reason about which to call, execute, repeat until done.
+## Evaluation suite
+
+```bash
+# Start the server first, then in a second terminal:
+python3 eval.py
+```
+
+Runs 5 test questions and scores accuracy, confidence, and reflection quality.
 
 ## Tech Stack
 
-- [Anthropic Claude](https://anthropic.com) — tool use + reasoning (claude-haiku-4-5)
+- [Anthropic Claude](https://anthropic.com) — planning, tool use, reflection (claude-haiku-4-5)
 - [ddgs](https://github.com/deedy5/duckduckgo_search) — web search
-- [BeautifulSoup](https://www.crummy.com/software/BeautifulSoup/) — web scraping
+- [Flask](https://flask.palletsprojects.com) — web server
 - [python-dotenv](https://github.com/theskumar/python-dotenv) — environment variables
 
 ## Topics
 
-`python` `ai` `claude` `anthropic` `agents` `tool-use` `cli` `llm`
+`python` `ai` `claude` `anthropic` `agents` `tool-use` `rag` `llm` `autonomous-agent` `reflection`

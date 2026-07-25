@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>AI Assistant</title>
+  <title>Autonomous Research Agent</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -19,7 +19,7 @@
 
     .container {
       width: 100%;
-      max-width: 760px;
+      max-width: 800px;
       display: flex;
       flex-direction: column;
       gap: 16px;
@@ -71,124 +71,152 @@
       text-align: center;
       color: #9ca3af;
       font-size: 14px;
-      margin-top: 40px;
+      margin-top: 32px;
     }
     .welcome .icon { font-size: 36px; margin-bottom: 10px; }
     .welcome p { line-height: 1.7; }
-    .welcome .examples {
-      margin-top: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      align-items: center;
-    }
+    .welcome .examples { margin-top: 16px; display: flex; flex-direction: column; gap: 6px; align-items: center; }
     .example-chip {
-      background: #f3f4f6;
-      border: 1px solid #e5e7eb;
-      border-radius: 20px;
-      padding: 6px 14px;
-      font-size: 13px;
-      color: #374151;
-      cursor: pointer;
-      transition: all 0.2s;
+      background: #f3f4f6; border: 1px solid #e5e7eb; border-radius: 20px;
+      padding: 6px 14px; font-size: 13px; color: #374151; cursor: pointer; transition: all 0.2s;
     }
     .example-chip:hover { background: #ede9fe; border-color: #7c3aed; color: #7c3aed; }
 
-    .message {
-      max-width: 85%;
-      padding: 12px 16px;
-      border-radius: 12px;
-      font-size: 14px;
-      line-height: 1.7;
-      white-space: pre-wrap;
-    }
+    /* User message */
     .message.user {
       align-self: flex-end;
+      max-width: 80%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      border-bottom-right-radius: 4px;
       background: #7c3aed;
       color: white;
-      border-bottom-right-radius: 4px;
-    }
-    .message.assistant {
-      align-self: flex-start;
-      background: #f3f4f6;
-      color: #111;
-      border-bottom-left-radius: 4px;
-    }
-    .message.error {
-      align-self: flex-start;
-      background: #fef2f2;
-      color: #dc2626;
-      border-bottom-left-radius: 4px;
+      font-size: 14px;
+      line-height: 1.6;
     }
 
-    /* Tool call chips shown above the answer */
-    .tool-calls {
+    /* Plan steps */
+    .plan-block {
       align-self: flex-start;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      margin-bottom: -6px;
+      background: #f8f7ff;
+      border: 1px solid #e9d5ff;
+      border-radius: 10px;
+      padding: 12px 14px;
+      max-width: 90%;
     }
+    .plan-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: #7c3aed;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+    .plan-step {
+      display: flex;
+      gap: 8px;
+      font-size: 13px;
+      color: #374151;
+      padding: 3px 0;
+    }
+    .plan-num {
+      background: #7c3aed;
+      color: white;
+      border-radius: 50%;
+      width: 18px; height: 18px;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .plan-action { font-family: monospace; color: #5b21b6; font-size: 12px; }
+    .plan-reason { color: #9ca3af; font-size: 12px; }
+
+    /* Tool chips */
+    .tool-calls { align-self: flex-start; display: flex; flex-direction: column; gap: 5px; }
     .tool-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: #ede9fe;
-      border: 1px solid #c4b5fd;
-      border-radius: 6px;
-      padding: 4px 10px;
-      font-size: 12px;
-      color: #5b21b6;
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #ede9fe; border: 1px solid #c4b5fd;
+      border-radius: 6px; padding: 4px 10px;
+      font-size: 12px; color: #5b21b6;
       font-family: 'SF Mono', 'Fira Code', monospace;
     }
-    .tool-chip .tool-icon { font-size: 13px; }
+
+    /* Answer block */
+    .answer-block {
+      align-self: flex-start;
+      max-width: 90%;
+      background: #f3f4f6;
+      border-radius: 12px;
+      border-bottom-left-radius: 4px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .answer-header { display: flex; align-items: center; gap: 8px; }
+    .confidence {
+      font-size: 11px; font-weight: 600;
+      padding: 2px 8px; border-radius: 20px;
+      text-transform: uppercase; letter-spacing: 0.4px;
+    }
+    .confidence.high { background: #dcfce7; color: #16a34a; }
+    .confidence.medium { background: #fef9c3; color: #854d0e; }
+    .confidence.low { background: #fee2e2; color: #dc2626; }
+
+    .answer-text { font-size: 14px; line-height: 1.7; color: #111; white-space: pre-wrap; }
+
+    .key-points { display: flex; flex-direction: column; gap: 4px; padding-top: 4px; border-top: 1px solid #e5e7eb; }
+    .key-points-title { font-size: 11px; font-weight: 600; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.4px; }
+    .key-point { font-size: 13px; color: #374151; display: flex; gap: 6px; }
+    .key-point::before { content: "•"; color: #7c3aed; font-weight: 700; flex-shrink: 0; }
+
+    .gaps { padding-top: 4px; border-top: 1px solid #e5e7eb; }
+    .gaps-title { font-size: 11px; font-weight: 600; color: #9ca3af; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px; }
+    .gap-item { font-size: 13px; color: #6b7280; display: flex; gap: 6px; }
+    .gap-item::before { content: "○"; flex-shrink: 0; }
+
+    /* Reflection note */
+    .reflection-note {
+      align-self: flex-start;
+      font-size: 12px;
+      color: #92400e;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 6px 12px;
+      max-width: 90%;
+    }
 
     .thinking {
-      align-self: flex-start;
-      color: #9ca3af;
-      font-size: 13px;
-      font-style: italic;
+      align-self: flex-start; color: #9ca3af;
+      font-size: 13px; font-style: italic;
     }
     .spinner-inline {
-      display: inline-block;
-      width: 13px; height: 13px;
-      border: 2px solid #e5e7eb;
-      border-top-color: #7c3aed;
-      border-radius: 50%;
-      animation: spin 0.7s linear infinite;
-      vertical-align: middle;
-      margin-right: 5px;
+      display: inline-block; width: 13px; height: 13px;
+      border: 2px solid #e5e7eb; border-top-color: #7c3aed;
+      border-radius: 50%; animation: spin 0.7s linear infinite;
+      vertical-align: middle; margin-right: 5px;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
 
     .input-row {
-      display: flex;
-      gap: 8px;
-      padding: 14px;
-      border-top: 1px solid #e5e7eb;
-      flex-shrink: 0;
+      display: flex; gap: 8px; padding: 14px;
+      border-top: 1px solid #e5e7eb; flex-shrink: 0;
     }
     .input-row input {
-      flex: 1;
-      padding: 11px 16px;
-      border: 1px solid #e5e7eb;
-      border-radius: 8px;
-      font-size: 14px;
-      outline: none;
-      transition: border-color 0.2s;
+      flex: 1; padding: 11px 16px;
+      border: 1px solid #e5e7eb; border-radius: 8px;
+      font-size: 14px; outline: none; transition: border-color 0.2s;
     }
     .input-row input:focus { border-color: #7c3aed; }
     .input-row input:disabled { background: #f9fafb; }
     .input-row button {
-      padding: 11px 22px;
-      background: #7c3aed;
-      color: white;
-      border: none;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s;
+      padding: 11px 22px; background: #7c3aed;
+      color: white; border: none; border-radius: 8px;
+      font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.2s;
     }
     .input-row button:hover { background: #6d28d9; }
     .input-row button:disabled { background: #c4b5fd; cursor: not-allowed; }
@@ -198,8 +226,8 @@
   <div class="container">
     <header>
       <div>
-        <h1>🤖 AI Assistant</h1>
-        <p>Searches the web, reads files, runs code — automatically</p>
+        <h1>🧠 Autonomous Research Agent</h1>
+        <p>Plans → searches → reflects — then answers</p>
       </div>
       <button class="clear-btn" onclick="clearChat()">Clear chat</button>
     </header>
@@ -207,33 +235,25 @@
     <div class="chat-window">
       <div class="messages" id="messages">
         <div class="welcome" id="welcome">
-          <div class="icon">🤖</div>
-          <p>Ask me anything. I'll pick the right tool automatically.</p>
+          <div class="icon">🧠</div>
+          <p>Ask a research question. I'll plan my approach,<br/>use tools, then reflect on the answer before responding.</p>
           <div class="examples">
-            <div class="example-chip" onclick="sendExample(this)">What's 18% tip on a $67 dinner?</div>
-            <div class="example-chip" onclick="sendExample(this)">Who is the current CEO of Anthropic?</div>
-            <div class="example-chip" onclick="sendExample(this)">Latest funding news about xAI?</div>
+            <div class="example-chip" onclick="sendExample(this)">What are the top AI companies by funding in 2025?</div>
+            <div class="example-chip" onclick="sendExample(this)">Who founded Anthropic and what's their background?</div>
+            <div class="example-chip" onclick="sendExample(this)">What is 18% tip on a $94 dinner for 3 people?</div>
           </div>
         </div>
       </div>
       <div class="input-row">
-        <input
-          type="text"
-          id="msgInput"
-          placeholder="Ask anything..."
-          onkeydown="if(event.key==='Enter') sendMessage()"
-        />
-        <button id="sendBtn" onclick="sendMessage()">Ask</button>
+        <input type="text" id="msgInput" placeholder="Ask a research question..."
+          onkeydown="if(event.key==='Enter') sendMessage()"/>
+        <button id="sendBtn" onclick="sendMessage()">Research</button>
       </div>
     </div>
   </div>
 
   <script>
-    const toolIcons = {
-      search_web: "🔍",
-      read_file: "📄",
-      run_code: "⚙️"
-    };
+    const toolIcons = { search_web: "🔍", read_file: "📄", run_code: "⚙️" };
 
     function sendExample(el) {
       document.getElementById("msgInput").value = el.textContent;
@@ -252,9 +272,8 @@
       input.disabled = true;
       document.getElementById("sendBtn").disabled = true;
 
-      addMessage("user", message);
-
-      const thinkingEl = addThinking();
+      addUserMessage(message);
+      const thinkingEl = addThinking("Planning research...");
 
       try {
         const res = await fetch("/ask", {
@@ -266,13 +285,13 @@
         thinkingEl.remove();
 
         if (!res.ok) {
-          addMessage("error", data.error || "Something went wrong.");
+          addSimpleMessage("error", data.error || "Something went wrong.");
         } else {
-          addAssistantMessage(data.answer, data.tools_used || []);
+          renderResponse(data);
         }
       } catch (err) {
         thinkingEl.remove();
-        addMessage("error", "Could not connect to server.");
+        addSimpleMessage("error", "Could not connect to server.");
       } finally {
         input.disabled = false;
         document.getElementById("sendBtn").disabled = false;
@@ -281,45 +300,105 @@
       }
     }
 
-    function addMessage(role, text) {
-      const msgs = document.getElementById("messages");
-      const el = document.createElement("div");
-      el.className = `message ${role}`;
-      el.textContent = text;
-      msgs.appendChild(el);
-      scrollToBottom();
-      return el;
-    }
-
-    function addAssistantMessage(text, toolsUsed) {
+    function renderResponse(data) {
       const msgs = document.getElementById("messages");
 
-      // Show tool chips above the answer
-      if (toolsUsed.length > 0) {
+      // 1. Plan
+      if (data.plan && data.plan.length > 0) {
+        const planEl = document.createElement("div");
+        planEl.className = "plan-block";
+        planEl.innerHTML = `<div class="plan-title">📋 Research Plan</div>` +
+          data.plan.map(s => `
+            <div class="plan-step">
+              <div class="plan-num">${s.step}</div>
+              <div>
+                <span class="plan-action">${s.action}</span>
+                ${s.input ? `<em style="color:#374151;font-size:12px"> — ${escHtml(s.input)}</em>` : ""}
+                <div class="plan-reason">${escHtml(s.reason)}</div>
+              </div>
+            </div>`).join("");
+        msgs.appendChild(planEl);
+      }
+
+      // 2. Tool chips
+      if (data.tools_used && data.tools_used.length > 0) {
         const toolsEl = document.createElement("div");
         toolsEl.className = "tool-calls";
-        toolsUsed.forEach(t => {
+        data.tools_used.forEach(t => {
           const chip = document.createElement("div");
           chip.className = "tool-chip";
-          const icon = toolIcons[t.name] || "🔧";
-          chip.innerHTML = `<span class="tool-icon">${icon}</span> ${t.name}(<em>${escapeHtml(t.input)}</em>)`;
+          chip.innerHTML = `${toolIcons[t.name] || "🔧"} ${t.name}(<em>${escHtml(t.input)}</em>)`;
           toolsEl.appendChild(chip);
         });
         msgs.appendChild(toolsEl);
       }
 
+      // 3. Structured answer
+      const s = data.structured || {};
+      const answerEl = document.createElement("div");
+      answerEl.className = "answer-block";
+
+      const conf = s.confidence || "medium";
+      answerEl.innerHTML = `
+        <div class="answer-header">
+          <span class="confidence ${conf}">${conf} confidence</span>
+        </div>
+        <div class="answer-text">${escHtml(s.answer || "")}</div>
+      `;
+
+      if (s.key_points && s.key_points.length > 0) {
+        const kpEl = document.createElement("div");
+        kpEl.className = "key-points";
+        kpEl.innerHTML = `<div class="key-points-title">Key Points</div>` +
+          s.key_points.map(p => `<div class="key-point">${escHtml(p)}</div>`).join("");
+        answerEl.appendChild(kpEl);
+      }
+
+      if (s.gaps && s.gaps.length > 0) {
+        const gapEl = document.createElement("div");
+        gapEl.className = "gaps";
+        gapEl.innerHTML = `<div class="gaps-title">Couldn't answer</div>` +
+          s.gaps.map(g => `<div class="gap-item">${escHtml(g)}</div>`).join("");
+        answerEl.appendChild(gapEl);
+      }
+
+      msgs.appendChild(answerEl);
+
+      // 4. Reflection (only show if quality isn't "good")
+      const r = data.reflection || {};
+      if (r.quality && r.quality !== "good" && r.suggestion) {
+        const refEl = document.createElement("div");
+        refEl.className = "reflection-note";
+        refEl.textContent = `⚠️ ${r.suggestion}`;
+        msgs.appendChild(refEl);
+      }
+
+      scrollToBottom();
+    }
+
+    function addUserMessage(text) {
+      const msgs = document.getElementById("messages");
       const el = document.createElement("div");
-      el.className = "message assistant";
+      el.className = "message user";
       el.textContent = text;
       msgs.appendChild(el);
       scrollToBottom();
     }
 
-    function addThinking() {
+    function addSimpleMessage(role, text) {
+      const msgs = document.getElementById("messages");
+      const el = document.createElement("div");
+      el.style.cssText = `align-self:flex-start;max-width:85%;padding:12px 16px;border-radius:12px;font-size:14px;line-height:1.6;background:${role==="error"?"#fef2f2":"#f3f4f6"};color:${role==="error"?"#dc2626":"#111"}`;
+      el.textContent = text;
+      msgs.appendChild(el);
+      scrollToBottom();
+    }
+
+    function addThinking(label) {
       const msgs = document.getElementById("messages");
       const el = document.createElement("div");
       el.className = "thinking";
-      el.innerHTML = '<span class="spinner-inline"></span>Thinking...';
+      el.innerHTML = `<span class="spinner-inline"></span>${label}`;
       msgs.appendChild(el);
       scrollToBottom();
       return el;
@@ -327,18 +406,16 @@
 
     async function clearChat() {
       await fetch("/clear", { method: "POST" });
-      const msgs = document.getElementById("messages");
-      msgs.innerHTML = `
+      document.getElementById("messages").innerHTML = `
         <div class="welcome" id="welcome">
-          <div class="icon">🤖</div>
-          <p>Ask me anything. I'll pick the right tool automatically.</p>
+          <div class="icon">🧠</div>
+          <p>Ask a research question. I'll plan my approach,<br/>use tools, then reflect on the answer before responding.</p>
           <div class="examples">
-            <div class="example-chip" onclick="sendExample(this)">What's 18% tip on a $67 dinner?</div>
-            <div class="example-chip" onclick="sendExample(this)">Who is the current CEO of Anthropic?</div>
-            <div class="example-chip" onclick="sendExample(this)">Latest funding news about xAI?</div>
+            <div class="example-chip" onclick="sendExample(this)">What are the top AI companies by funding in 2025?</div>
+            <div class="example-chip" onclick="sendExample(this)">Who founded Anthropic and what's their background?</div>
+            <div class="example-chip" onclick="sendExample(this)">What is 18% tip on a $94 dinner for 3 people?</div>
           </div>
-        </div>
-      `;
+        </div>`;
     }
 
     function scrollToBottom() {
@@ -346,8 +423,10 @@
       msgs.scrollTop = msgs.scrollHeight;
     }
 
-    function escapeHtml(str) {
-      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    function escHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
   </script>
 </body>

@@ -1,0 +1,8 @@
+anthropic
+flask
+python-dotenv
+requests
+beautifulsoup4
+ddgs
+PyPDF2
+gunicorn

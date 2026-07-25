@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Assistant</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f5f5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 32px 24px 0;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      height: calc(100vh - 48px);
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    header h1 { font-size: 22px; font-weight: 700; color: #111; }
+    header p { font-size: 13px; color: #6b7280; margin-top: 2px; }
+
+    .clear-btn {
+      padding: 7px 14px;
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #6b7280;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .clear-btn:hover { border-color: #7c3aed; color: #7c3aed; }
+
+    .chat-window {
+      flex: 1;
+      background: white;
+      border-radius: 12px;
+      border: 1px solid #e5e7eb;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .welcome {
+      text-align: center;
+      color: #9ca3af;
+      font-size: 14px;
+      margin-top: 40px;
+    }
+    .welcome .icon { font-size: 36px; margin-bottom: 10px; }
+    .welcome p { line-height: 1.7; }
+    .welcome .examples {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+    }
+    .example-chip {
+      background: #f3f4f6;
+      border: 1px solid #e5e7eb;
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-size: 13px;
+      color: #374151;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .example-chip:hover { background: #ede9fe; border-color: #7c3aed; color: #7c3aed; }
+
+    .message {
+      max-width: 85%;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+    }
+    .message.user {
+      align-self: flex-end;
+      background: #7c3aed;
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+    .message.assistant {
+      align-self: flex-start;
+      background: #f3f4f6;
+      color: #111;
+      border-bottom-left-radius: 4px;
+    }
+    .message.error {
+      align-self: flex-start;
+      background: #fef2f2;
+      color: #dc2626;
+      border-bottom-left-radius: 4px;
+    }
+
+    /* Tool call chips shown above the answer */
+    .tool-calls {
+      align-self: flex-start;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: -6px;
+    }
+    .tool-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ede9fe;
+      border: 1px solid #c4b5fd;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 12px;
+      color: #5b21b6;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+    }
+    .tool-chip .tool-icon { font-size: 13px; }
+
+    .thinking {
+      align-self: flex-start;
+      color: #9ca3af;
+      font-size: 13px;
+      font-style: italic;
+    }
+    .spinner-inline {
+      display: inline-block;
+      width: 13px; height: 13px;
+      border: 2px solid #e5e7eb;
+      border-top-color: #7c3aed;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 5px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      padding: 14px;
+      border-top: 1px solid #e5e7eb;
+      flex-shrink: 0;
+    }
+    .input-row input {
+      flex: 1;
+      padding: 11px 16px;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .input-row input:focus { border-color: #7c3aed; }
+    .input-row input:disabled { background: #f9fafb; }
+    .input-row button {
+      padding: 11px 22px;
+      background: #7c3aed;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .input-row button:hover { background: #6d28d9; }
+    .input-row button:disabled { background: #c4b5fd; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>🤖 AI Assistant</h1>
+        <p>Searches the web, reads files, runs code — automatically</p>
+      </div>
+      <button class="clear-btn" onclick="clearChat()">Clear chat</button>
+    </header>
+
+    <div class="chat-window">
+      <div class="messages" id="messages">
+        <div class="welcome" id="welcome">
+          <div class="icon">🤖</div>
+          <p>Ask me anything. I'll pick the right tool automatically.</p>
+          <div class="examples">
+            <div class="example-chip" onclick="sendExample(this)">What's 18% tip on a $67 dinner?</div>
+            <div class="example-chip" onclick="sendExample(this)">Who is the current CEO of Anthropic?</div>
+            <div class="example-chip" onclick="sendExample(this)">Latest funding news about xAI?</div>
+          </div>
+        </div>
+      </div>
+      <div class="input-row">
+        <input
+          type="text"
+          id="msgInput"
+          placeholder="Ask anything..."
+          onkeydown="if(event.key==='Enter') sendMessage()"
+        />
+        <button id="sendBtn" onclick="sendMessage()">Ask</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const toolIcons = {
+      search_web: "🔍",
+      read_file: "📄",
+      run_code: "⚙️"
+    };
+
+    function sendExample(el) {
+      document.getElementById("msgInput").value = el.textContent;
+      sendMessage();
+    }
+
+    async function sendMessage() {
+      const input = document.getElementById("msgInput");
+      const message = input.value.trim();
+      if (!message) return;
+
+      const welcome = document.getElementById("welcome");
+      if (welcome) welcome.remove();
+
+      input.value = "";
+      input.disabled = true;
+      document.getElementById("sendBtn").disabled = true;
+
+      addMessage("user", message);
+
+      const thinkingEl = addThinking();
+
+      try {
+        const res = await fetch("/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message })
+        });
+        const data = await res.json();
+        thinkingEl.remove();
+
+        if (!res.ok) {
+          addMessage("error", data.error || "Something went wrong.");
+        } else {
+          addAssistantMessage(data.answer, data.tools_used || []);
+        }
+      } catch (err) {
+        thinkingEl.remove();
+        addMessage("error", "Could not connect to server.");
+      } finally {
+        input.disabled = false;
+        document.getElementById("sendBtn").disabled = false;
+        input.focus();
+        scrollToBottom();
+      }
+    }
+
+    function addMessage(role, text) {
+      const msgs = document.getElementById("messages");
+      const el = document.createElement("div");
+      el.className = `message ${role}`;
+      el.textContent = text;
+      msgs.appendChild(el);
+      scrollToBottom();
+      return el;
+    }
+
+    function addAssistantMessage(text, toolsUsed) {
+      const msgs = document.getElementById("messages");
+
+      // Show tool chips above the answer
+      if (toolsUsed.length > 0) {
+        const toolsEl = document.createElement("div");
+        toolsEl.className = "tool-calls";
+        toolsUsed.forEach(t => {
+          const chip = document.createElement("div");
+          chip.className = "tool-chip";
+          const icon = toolIcons[t.name] || "🔧";
+          chip.innerHTML = `<span class="tool-icon">${icon}</span> ${t.name}(<em>${escapeHtml(t.input)}</em>)`;
+          toolsEl.appendChild(chip);
+        });
+        msgs.appendChild(toolsEl);
+      }
+
+      const el = document.createElement("div");
+      el.className = "message assistant";
+      el.textContent = text;
+      msgs.appendChild(el);
+      scrollToBottom();
+    }
+
+    function addThinking() {
+      const msgs = document.getElementById("messages");
+      const el = document.createElement("div");
+      el.className = "thinking";
+      el.innerHTML = '<span class="spinner-inline"></span>Thinking...';
+      msgs.appendChild(el);
+      scrollToBottom();
+      return el;
+    }
+
+    async function clearChat() {
+      await fetch("/clear", { method: "POST" });
+      const msgs = document.getElementById("messages");
+      msgs.innerHTML = `
+        <div class="welcome" id="welcome">
+          <div class="icon">🤖</div>
+          <p>Ask me anything. I'll pick the right tool automatically.</p>
+          <div class="examples">
+            <div class="example-chip" onclick="sendExample(this)">What's 18% tip on a $67 dinner?</div>
+            <div class="example-chip" onclick="sendExample(this)">Who is the current CEO of Anthropic?</div>
+            <div class="example-chip" onclick="sendExample(this)">Latest funding news about xAI?</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function scrollToBottom() {
+      const msgs = document.getElementById("messages");
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+  </script>
+</body>
+</html>
